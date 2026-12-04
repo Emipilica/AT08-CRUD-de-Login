@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Painel - Portal Saúde & Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina">
+    <div>
+        <h1>Olá, {{ usuario_logado.nome.split(' ')[0] }}</h1>
+        <p class="muted">Seu painel de acompanhamento corporal.</p>
+    </div>
+    <div class="resumo">
+        <div class="card mini"><span class="rotulo">Peso atual</span><strong>{{ '%.1f' % ultima.peso if ultima else '—' }}{% if ultima %} kg{% endif %}</strong></div>
+        <div class="card mini"><span class="rotulo">IMC</span><strong>{{ ultima.imc if ultima else '—' }}</strong><small>{{ ultima.classificacao_imc if ultima else '' }}</small></div>
+        <div class="card mini"><span class="rotulo">% Gordura</span><strong>{{ '%.1f' % ultima.percentual_gordura ~ '%' if ultima else '—' }}</strong><small>{{ ultima.classificacao_gordura if ultima else '' }}</small></div>
+        <div class="card mini"><span class="rotulo">Medições</span><strong>{{ medicoes|length }}</strong></div>
+    </div>
+</section>
+
+<!-- BLOCO 1: REGISTRO DE MEDIÇÃO -->
+<section class="card" id="registro">
+    <h2>Bloco 1: Registrar nova medição e foto corporal</h2>
+    <p class="muted">IMC e percentual de gordura (Deurenberg) são calculados automaticamente pelo servidor, com base no seu perfil.</p>
+
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+
+    <form method="POST" action="{{ url_for('user.novo_historico') }}" enctype="multipart/form-data" class="grid-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>Peso atual (kg) *
+            <input type="number" name="peso" step="0.1" min="20" max="300" value="{{ valores.peso or '' }}" required>
+        </label>
+
+        <label>Foto corporal da medição *
+            <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" required>
+            <small class="muted">PNG, JPG ou WEBP, até 5 MB.</small>
+        </label>
+
+        <label>Periodicidade *
+            <select name="periodicidade" required>
+                <option value="" disabled {% if not valores.periodicidade %}selected{% endif %}>Selecione</option>
+                {% for codigo, rotulo in periodicidades %}
+                    <option value="{{ codigo }}" {% if valores.periodicidade == codigo %}selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="span-2">Observações
+            <textarea name="observacoes" maxlength="300" rows="3" placeholder="Ex.: medição em jejum pela manhã">{{ valores.observacoes or '' }}</textarea>
+        </label>
+
+        <div class="span-2 acoes-direita">
+            <button class="botao" type="submit">Salvar medição e foto</button>
+        </div>
+    </form>
+</section>
+
+<!-- BLOCO 2: GRÁFICO EVOLUTIVO VS. METAS -->
+<section class="card" id="metas">
+    <div class="cabecalho-bloco">
+        <div>
+            <h2>Bloco 2: Evolução corporal cruzada com metas</h2>
+            <p class="muted">Acompanhe peso e % de gordura por periodicidade, com a linha de alvo das metas ativas.</p>
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar gráfico por periodicidade">
+            <button type="button" class="filtro ativo" data-filtro-periodicidade="todos" aria-pressed="true">Todos</button>
+            {% for codigo, rotulo in periodicidades %}
+                <button type="button" class="filtro" data-filtro-periodicidade="{{ codigo }}" aria-pressed="false">{{ rotulo }}</button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grafico-layout">
+        <div class="grafico-box">
+            {% if medicoes %}
+                <canvas id="grafico-evolucao" role="img" aria-label="Gráfico de evolução do peso e do percentual de gordura ao longo das medições"></canvas>
+            {% else %}
+                <p class="muted vazio">Registre sua primeira medição para ver o gráfico.</p>
+            {% endif %}
+        </div>
+
+        <aside class="painel-metas">
+            <h3>Minhas metas de saúde</h3>
+
+            <form method="POST" action="{{ url_for('user.nova_meta') }}" class="form-meta">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="titulo" maxlength="80" placeholder="Nova meta, ex.: Atingir 18% de gordura" required>
+                <div class="linha-meta">
+                    <select name="tipo" aria-label="Tipo da meta">
+                        {% for codigo, rotulo in tipos_meta %}
+                            <option value="{{ codigo }}">{{ rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="valor_alvo" step="0.1" min="1" placeholder="Valor alvo" required>
+                </div>
+                <div class="linha-meta">
+                    <input type="date" name="prazo" aria-label="Prazo (opcional)">
+                    <button class="botao" type="submit">+ Adicionar</button>
+                </div>
+            </form>
+
+            <ul class="lista-metas">
+                {% for meta in metas %}
+                    <li class="meta{% if meta.concluida %} concluida{% endif %}">
+                        <div class="meta-topo">
+                            <form method="POST" action="{{ url_for('user.alternar_meta', meta_id=meta.meta_id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="checkbox" type="submit" aria-pressed="{{ 'true' if meta.concluida else 'false' }}"
+                                        aria-label="Marcar meta como {{ 'não concluída' if meta.concluida else 'concluída' }}">
+                                    {{ '☑' if meta.concluida else '☐' }}
+                                </button>
+                            </form>
+                            <span class="meta-titulo">{{ meta.titulo }}</span>
+                        </div>
+                        <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ meta.progresso }}">
+                            <span style="width: {{ meta.progresso }}%"></span>
+                        </div>
+                        <small class="muted">
+                            {{ meta.progresso }}% concluído · alvo {{ meta.valor_alvo }} {{ meta.unidade }}
+                            {% if meta.valor_atual is not none %}· atual {{ '%.1f' % meta.valor_atual }} {{ meta.unidade }}{% endif %}
+                            {% if meta.prazo %}· prazo {{ meta.prazo }}{% endif %}
+                        </small>
+                        <form method="POST" action="{{ url_for('user.excluir_meta', meta_id=meta.meta_id) }}" class="excluir-meta">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="link-perigo">Remover</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li class="muted">Nenhuma meta cadastrada ainda.</li>
+                {% endfor %}
+            </ul>
+        </aside>
+    </div>
+</section>
+
+<!-- BLOCO 3: LINHA DO TEMPO FOTOGRÁFICA -->
+<section class="card" id="linha-do-tempo">
+    <h2>Bloco 3: Linha do tempo fotográfica</h2>
+    <p class="muted">Compare sua evolução visual com as métricas registradas em cada data.</p>
+
+    <div class="barra-filtros">
+        <input type="search" id="busca-timeline" placeholder="Buscar por observação ou data" aria-label="Buscar registros">
+        <select id="ordenacao" aria-label="Ordenar">
+            <option value="recentes">Ordenar: mais recentes</option>
+            <option value="antigas">Ordenar: mais antigas</option>
+        </select>
+        <select id="filtro-periodicidade" aria-label="Filtrar por periodicidade">
+            <option value="todas">Periodicidade: todas</option>
+            {% for codigo, rotulo in periodicidades %}
+                <option value="{{ codigo }}">{{ rotulo }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="timeline" id="lista-timeline">
+        {% for m in medicoes_recentes_primeiro %}
+            <article class="registro" data-periodicidade="{{ m.periodicidade }}" data-data="{{ m.data_registro }}"
+                     data-busca="{{ ((m.observacoes or '') ~ ' ' ~ m.data_formatada)|lower }}">
+                <img src="{{ url_for('static', filename=m.url_foto) }}" alt="Foto corporal de {{ m.data_formatada }}" loading="lazy"
+                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default_avatar.png') }}';">
+                <div class="registro-info">
+                    <div class="registro-topo">
+                        <span class="selo">{{ m.periodicidade_label }}</span>
+                        <time>{{ m.data_formatada }}</time>
+                    </div>
+                    <p><strong>Peso:</strong> {{ m.peso }} kg</p>
+                    <p><strong>IMC:</strong> {{ m.imc }} ({{ m.classificacao_imc }})</p>
+                    <p><strong>% Gordura:</strong> {{ m.percentual_gordura }}% ({{ m.classificacao_gordura }})</p>
+                    <p class="muted">{{ m.observacoes or 'Sem observações' }}</p>
+                </div>
+            </article>
+        {% else %}
+            <p class="muted vazio">Nenhuma foto registrada ainda.</p>
+        {% endfor %}
+    </div>
+    <p class="muted vazio" id="sem-resultados" hidden>Nenhum registro encontrado com esses filtros.</p>
+</section>
+
+<script id="dados-evolucao" type="application/json">{{ grafico|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+{% if medicoes %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/timeline.js') }}" defer></script>
+{% endblock %}

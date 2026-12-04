@@ -1,0 +1,54 @@
+[
+    {
+        "id": 1,
+        "nome": "Emipilica",
+        "email": "emily@gmail.com",
+        "senha_hash": "pbkdf2:sha256:1000000$TosbXxhyr4IxeZiN$16e23c60f575f3af7964bcabe39eb9ab8ddfc830aad2a0ec53cd2622e4d44b41",
+        "foto_perfil": "static/images/default_avatar.png",
+        "data_cadastro": "2026-11-26 14:17:04",
+        "funcao": "admin",
+        "excluido": false,
+        "peso": 49.0,
+        "altura": 1.63,
+        "idade": 17,
+        "sexo": "feminino"
+    },
+    {
+        "id": 2,
+        "nome": "Geovana",
+        "email": "geovana@gmail.com",
+        "senha_hash": "pbkdf2:sha256:1000000$mWf1MhUJfvZoFmAF$a2b7d0a5aee24e48dda180da70bbb7890786a7c3620445fd1f39274d66c62058",
+        "foto_perfil": "static/uploads/usuario_2.png",
+        "data_cadastro": "2026-11-26 14:49:04",
+        "funcao": "admin",
+        "excluido": false,
+        "peso": 50.0,
+        "altura": 1.55,
+        "idade": 16,
+        "sexo": "feminino"
+    },
+    {
+        "id": 3,
+        "nome": "Flor",
+        "email": "flor@gmail.com",
+        "senha_hash": "pbkdf2:sha256:1000000$W9iClqly7ZCxFZCS$24e3634e7de59af8b52ba53d93961fa27104098d3394cb1322acb69e654fbac1",
+        "foto_perfil": "static/images/default_avatar.png",
+        "data_cadastro": "2026-11-27 10:53:58",
+        "funcao": "comum",
+        "excluido": false,
+        "peso": 56.0,
+        "altura": 1.65,
+        "idade": 18,
+        "sexo": "feminino"
+    },
+    {
+        "id": 4,
+        "nome": "Maria",
+        "email": "maria@gmail.com",
+        "senha_hash": "pbkdf2:sha256:1000000$ahguucFFy70ZOXtl$9ac6af91533a7cf64689ce55cdba39b34532bd282f196b188b0cf66f5ae223b6",
+        "foto_perfil": "static/uploads/usuario_4.jpg",
+        "data_cadastro": "2026-11-27 11:24:30",
+        "funcao": "comum",
+        "excluido": false
+    }
+]

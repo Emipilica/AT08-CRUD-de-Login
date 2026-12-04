@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Administração - Portal Saúde & Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina">
+    <div>
+        <h1>Painel administrativo</h1>
+        <p class="muted">Gestão de usuários cadastrados no Firestore.</p>
+    </div>
+    <a class="botao" href="{{ url_for('admin.novo_usuario') }}">+ Adicionar novo usuário</a>
+</section>
+
+<section class="resumo">
+    <div class="card mini"><span class="rotulo">Total de usuários</span><strong>{{ total }}</strong></div>
+    <div class="card mini"><span class="rotulo">Usuários ativos</span><strong>{{ ativos }}</strong></div>
+    <div class="card mini"><span class="rotulo">Administradores</span><strong>{{ administradores }}</strong></div>
+    <div class="card mini"><span class="rotulo">Novos cadastros (7 dias)</span><strong>{{ novos_cadastros }}</strong></div>
+    <div class="card mini"><span class="rotulo">Registros de medidas</span><strong>{{ total_medicoes }}</strong></div>
+    <div class="card mini alerta-indicador{% if alertas %} tem-alerta{% endif %}">
+        <span class="rotulo">Alertas</span><strong>{{ alertas }}</strong>
+        <small>ativos sem medição há 30 dias</small>
+    </div>
+</section>
+
+<section class="card">
+    <div class="cabecalho-bloco">
+        <h2>Visão geral dos usuários</h2>
+        <form method="GET" action="{{ url_for('admin.dashboard') }}" class="busca-admin" role="search">
+            <input type="search" name="q" value="{{ termo }}" placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuário">
+            <button class="botao-contorno" type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <div class="tabela-wrapper">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th scope="col">Nome / E-mail</th>
+                    <th scope="col">Idade / Sexo</th>
+                    <th scope="col">Perfil</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Última medição</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                    <tr>
+                        <td>
+                            <strong>{{ usuario.nome }}</strong><br>
+                            <span class="muted pequeno">{{ usuario.email }}</span>
+                        </td>
+                        <td>{{ usuario.idade or '—' }} / {% if usuario.sexo is none %}—{% elif usuario.sexo == 1 %}M{% else %}F{% endif %}</td>
+                        <td>
+                            <span class="selo {{ 'selo-admin' if usuario.role == 'admin' else 'selo-user' }}">
+                                {{ 'Admin' if usuario.role == 'admin' else 'Usuário' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="selo {{ 'selo-ok' if usuario.ativo else 'selo-inativo' }}">
+                                {{ 'Ativo' if usuario.ativo else 'Desativado' }}
+                            </span>
+                        </td>
+                        <td>{{ usuario.ultima_medicao[:10]|replace('-', '/') if usuario.ultima_medicao else '—' }}</td>
+                        <td class="acoes-tabela">
+                            <a class="link" href="{{ url_for('admin.ver_usuario', user_id=usuario.user_id) }}">Editar</a>
+
+                            {% if usuario.user_id != usuario_atual_id %}
+                                <form method="POST" action="{{ url_for('admin.alterar_funcao', user_id=usuario.user_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="role" value="{{ 'user' if usuario.role == 'admin' else 'admin' }}">
+                                    <button class="botao-contorno pequeno" type="submit">
+                                        {{ 'Tornar usuário' if usuario.role == 'admin' else 'Tornar admin' }}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.alterar_status', user_id=usuario.user_id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="ativo" value="{{ 'false' if usuario.ativo else 'true' }}">
+                                    <button class="{{ 'botao-perigo' if usuario.ativo else 'botao' }} pequeno" type="submit">
+                                        {{ 'Desativar' if usuario.ativo else 'Ativar' }}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="muted pequeno">(sua conta)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="muted">Nenhum usuário encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

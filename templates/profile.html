@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Perfil - Portal Saúde & Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="card card-form">
+    <div class="perfil-topo">
+        <img src="{{ url_for('static', filename='images/default_avatar.png') }}" alt="" width="56" height="56">
+        <div>
+            <h1>{{ usuario.nome }}</h1>
+            <p class="muted">{{ usuario.email }} · Perfil: {{ 'administrador' if usuario.role == 'admin' else 'usuário' }}</p>
+            <p class="muted pequeno">Membro desde {{ (usuario.data_cadastro or '')[:10] }}</p>
+        </div>
+    </div>
+
+    <p class="muted">Esses dados base são usados nos cálculos de IMC e percentual de gordura.</p>
+
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+
+    <form method="POST" action="{{ url_for('user.perfil') }}" class="grid-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="span-2">Nome completo
+            <input type="text" name="nome" value="{{ valores.nome or '' }}" required>
+        </label>
+
+        <label class="span-2">E-mail
+            <input type="email" name="email" value="{{ valores.email or '' }}" required>
+        </label>
+
+        <label>Idade
+            <input type="number" name="idade" min="1" max="120" value="{{ valores.idade or '' }}" required>
+        </label>
+
+        <label>Sexo
+            <select name="sexo" required>
+                <option value="1" {% if valores.sexo == '1' %}selected{% endif %}>Masculino</option>
+                <option value="0" {% if valores.sexo == '0' %}selected{% endif %}>Feminino</option>
+            </select>
+        </label>
+
+        <label>Altura (m)
+            <input type="number" name="altura" step="0.01" min="0.5" max="2.5" value="{{ valores.altura or '' }}" required>
+        </label>
+
+        <label>Nova senha (opcional)
+            <span class="campo-senha">
+                <input type="password" id="senha" name="senha" minlength="8" autocomplete="new-password" placeholder="Deixe em branco para manter"
+                       data-caps="aviso-caps-perfil">
+                <button type="button" class="botao-olho" data-toggle-password="senha" aria-label="Exibir senha">Ver</button>
+            </span>
+        </label>
+
+        <p id="aviso-caps-perfil" class="aviso-caps span-2" hidden>Atenção: Caps Lock ativado.</p>
+
+        <div class="span-2 acoes-direita">
+            <button class="botao" type="submit">Salvar alterações</button>
+        </div>
+    </form>
+</section>
+
+<section class="card card-form zona-perigo">
+    <h2>Desativar conta</h2>
+    <p class="muted">A conta é desativada (exclusão lógica): seus dados são preservados, mas você sai do portal e não consegue mais entrar.</p>
+    <form method="POST" action="{{ url_for('user.desativar_conta') }}"
+          onsubmit="return confirm('Desativar sua conta? Você será desconectado.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="botao-perigo" type="submit">Desativar conta</button>
+    </form>
+</section>
+{% endblock %}

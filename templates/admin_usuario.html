@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Novo usuário' if modo == 'novo' else 'Editar usuário' }} - Portal Saúde & Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="cabecalho-pagina">
+    <div>
+        <h1>{{ 'Adicionar novo usuário' if modo == 'novo' else 'Editar usuário' }}</h1>
+        {% if modo == 'editar' %}<p class="muted">{{ usuario.email }} · ID {{ usuario.user_id }}</p>{% endif %}
+    </div>
+    <a class="botao-contorno" href="{{ url_for('admin.dashboard') }}">Voltar à administração</a>
+</section>
+
+{% if modo == 'editar' %}
+<section class="resumo">
+    <div class="card mini"><span class="rotulo">Status</span><strong>{{ 'Ativo' if usuario.ativo else 'Desativado' }}</strong></div>
+    <div class="card mini"><span class="rotulo">Medições</span><strong>{{ total_medicoes }}</strong></div>
+    <div class="card mini"><span class="rotulo">Última medição</span><strong>{{ ultima_medicao.data_registro[:10]|replace('-', '/') if ultima_medicao else '—' }}</strong></div>
+</section>
+{% endif %}
+
+<section class="card card-form">
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+
+    <form method="POST" class="grid-2"
+          action="{{ url_for('admin.novo_usuario') if modo == 'novo' else url_for('admin.ver_usuario', user_id=usuario.user_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="span-2">Nome completo
+            <input type="text" name="nome" value="{{ valores.nome }}" required>
+        </label>
+
+        <label class="span-2">E-mail
+            <input type="email" name="email" value="{{ valores.email }}" required>
+        </label>
+
+        <label>Idade
+            <input type="number" name="idade" min="1" max="120" value="{{ valores.idade }}" required>
+        </label>
+
+        <label>Sexo
+            <select name="sexo" required>
+                <option value="" disabled {% if not valores.sexo %}selected{% endif %}>Selecione</option>
+                <option value="1" {% if valores.sexo == '1' %}selected{% endif %}>Masculino</option>
+                <option value="0" {% if valores.sexo == '0' %}selected{% endif %}>Feminino</option>
+            </select>
+        </label>
+
+        <label>Altura (m)
+            <input type="number" name="altura" step="0.01" min="0.5" max="2.5" value="{{ valores.altura }}" required>
+        </label>
+
+        <label>Função
+            <select name="role" required>
+                <option value="user" {% if valores.role == 'user' %}selected{% endif %}>Usuário</option>
+                <option value="admin" {% if valores.role == 'admin' %}selected{% endif %}>Administrador</option>
+            </select>
+        </label>
+
+        <label class="span-2">{{ 'Senha (mínimo de 8 caracteres)' if modo == 'novo' else 'Nova senha (opcional)' }}
+            <span class="campo-senha">
+                <input type="password" id="senha" name="senha" minlength="8" autocomplete="new-password"
+                       {{ 'required' if modo == 'novo' }} data-caps="aviso-caps-admin">
+                <button type="button" class="botao-olho" data-toggle-password="senha" aria-label="Exibir senha">Ver</button>
+            </span>
+        </label>
+
+        <p id="aviso-caps-admin" class="aviso-caps span-2" hidden>Atenção: Caps Lock ativado.</p>
+
+        <div class="span-2 acoes-direita">
+            <button class="botao" type="submit">{{ 'Criar usuário' if modo == 'novo' else 'Salvar alterações' }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

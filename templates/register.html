@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Criar conta - Portal Saúde & Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="card card-form">
+    <h1>Criar nova conta</h1>
+    <p class="muted">Os dados biométricos iniciais são usados nos cálculos de IMC e gordura.</p>
+
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}" class="grid-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="span-2">Nome completo
+            <input type="text" name="nome" value="{{ valores.nome or '' }}" autocomplete="name" required>
+        </label>
+
+        <label class="span-2">E-mail
+            <input type="email" name="email" value="{{ valores.email or '' }}" autocomplete="email" required>
+        </label>
+
+        <label>Idade
+            <input type="number" name="idade" min="1" max="120" value="{{ valores.idade or '' }}" required>
+        </label>
+
+        <label>Sexo
+            <select name="sexo" required>
+                <option value="" disabled {% if not valores.sexo %}selected{% endif %}>Selecione</option>
+                <option value="1" {% if valores.sexo == '1' %}selected{% endif %}>Masculino</option>
+                <option value="0" {% if valores.sexo == '0' %}selected{% endif %}>Feminino</option>
+            </select>
+        </label>
+
+        <label>Altura (m)
+            <input type="number" name="altura" step="0.01" min="0.5" max="2.5" placeholder="1.75" value="{{ valores.altura or '' }}" required>
+        </label>
+
+        <div></div>
+
+        <label>Senha (mínimo de 8 caracteres)
+            <span class="campo-senha">
+                <input type="password" id="senha" name="senha" minlength="8" autocomplete="new-password" required
+                       data-caps="aviso-caps-cadastro">
+                <button type="button" class="botao-olho" data-toggle-password="senha" aria-label="Exibir senha">Ver</button>
+            </span>
+        </label>
+
+        <label>Confirmar senha
+            <span class="campo-senha">
+                <input type="password" id="confirmar_senha" name="confirmar_senha" minlength="8" autocomplete="new-password" required
+                       data-caps="aviso-caps-cadastro">
+                <button type="button" class="botao-olho" data-toggle-password="confirmar_senha" aria-label="Exibir senha">Ver</button>
+            </span>
+        </label>
+
+        <p id="aviso-caps-cadastro" class="aviso-caps span-2" hidden>Atenção: Caps Lock ativado.</p>
+
+        <button class="botao largo span-2" type="submit">Cadastrar</button>
+    </form>
+
+    <p class="centro">Já possui conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+</section>
+{% endblock %}

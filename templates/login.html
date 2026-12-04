@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar - Portal Saúde & Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="card card-form">
+    <h1>Entrar no Portal</h1>
+
+    {% if aviso %}<p class="aviso" role="alert">{{ aviso }}</p>{% endif %}
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" value="{{ email or '' }}" autocomplete="email" required>
+
+        <label for="senha">Senha</label>
+        <div class="campo-senha">
+            <input type="password" id="senha" name="senha" autocomplete="current-password" required
+                   data-caps="aviso-caps-login">
+            <button type="button" class="botao-olho" data-toggle-password="senha" aria-label="Exibir senha">Ver</button>
+        </div>
+        <p id="aviso-caps-login" class="aviso-caps" hidden>Atenção: Caps Lock ativado.</p>
+
+        <label class="checkbox">
+            <input type="checkbox" name="lembrar" value="1"> Manter conectado
+        </label>
+
+        <button class="botao largo" type="submit">Entrar</button>
+    </form>
+
+    <p class="centro">Não tem uma conta? <a href="{{ url_for('auth.register') }}">Cadastre-se</a></p>
+</section>
+{% endblock %}

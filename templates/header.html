@@ -1,0 +1,26 @@
+<header class="topo">
+    <nav class="navbar" aria-label="Navegação principal">
+        <a class="marca" href="{{ url_for('public.index') }}">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="" width="28" height="28">
+            <span>Portal Saúde &amp; Bem-Estar</span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-toggle>Menu</button>
+
+        <div class="menu" id="menu-principal">
+            <a href="{{ url_for('public.index') }}">Início</a>
+            <a href="{{ url_for('public.sobre') }}">Sobre</a>
+            {% if usuario_logado %}
+                <a href="{{ url_for('user.dashboard') }}">Meu Painel</a>
+                <a href="{{ url_for('user.perfil') }}">Perfil</a>
+                {% if usuario_logado.role == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}">Administração</a>
+                {% endif %}
+                <a class="menu-sair" href="{{ url_for('auth.logout') }}">Sair</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Entrar</a>
+                <a class="botao-contorno" href="{{ url_for('auth.register') }}">Cadastrar</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Início - Portal Saúde & Bem-Estar{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-texto">
+        <h1>Acompanhe sua saúde e evolução corporal</h1>
+        <p>Ferramentas simples para monitorar seu bem-estar: IMC, percentual de gordura estimado, metas e fotos ao longo do tempo.</p>
+        {% if usuario_logado %}
+            <a class="botao" href="{{ url_for('user.dashboard') }}">Ir para o meu painel</a>
+        {% else %}
+            <a class="botao" href="{{ url_for('auth.register') }}">Criar minha conta</a>
+        {% endif %}
+    </div>
+
+    <div class="card calc-card" id="calculadora">
+        <h2>Calculadora Rápida</h2>
+        <p class="muted">O resultado aparece nesta tela e não é salvo no seu histórico.</p>
+
+        {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+
+        <form method="POST" action="{{ url_for('public.calcular') }}#resultado" class="grid-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Peso (kg)
+                <input type="number" name="peso" step="0.1" min="20" max="300" value="{{ valores.peso or '' }}" required>
+            </label>
+            <label>Altura (m)
+                <input type="number" name="altura" step="0.01" min="0.5" max="2.5" value="{{ valores.altura or '' }}" placeholder="1.75" required>
+            </label>
+            <label>Idade
+                <input type="number" name="idade" min="1" max="120" value="{{ valores.idade or '' }}" required>
+            </label>
+            <label>Sexo
+                <select name="sexo" required>
+                    <option value="" disabled {% if not valores.sexo %}selected{% endif %}>Selecione</option>
+                    <option value="1" {% if valores.sexo == '1' %}selected{% endif %}>Masculino</option>
+                    <option value="0" {% if valores.sexo == '0' %}selected{% endif %}>Feminino</option>
+                </select>
+            </label>
+            <button class="botao span-2" type="submit">Calcular IMC e Gordura</button>
+        </form>
+
+        {% if resultado %}
+            <div class="resultado" id="resultado" tabindex="-1">
+                <div class="metricas">
+                    <div><span class="rotulo">IMC</span><strong>{{ resultado.imc }}</strong><small>{{ resultado.classificacao_imc }}</small></div>
+                    <div><span class="rotulo">% Gordura</span><strong>{{ resultado.percentual_gordura }}%</strong><small>{{ resultado.classificacao_gordura }}</small></div>
+                    <div><span class="rotulo">Peso ideal</span><strong>{{ resultado.peso_minimo }}–{{ resultado.peso_maximo }} kg</strong><small>faixa do IMC normal</small></div>
+                </div>
+                <p>{{ resultado.recomendacao }}</p>
+                <p class="muted pequeno">Estimativas: o IMC não diferencia massa muscular de gordura, e a fórmula de Deurenberg é uma aproximação.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="secao">
+    <h2>O que você encontra no portal</h2>
+    <div class="grid-3">
+        <article class="card destaque">
+            <h3>Cálculos científicos</h3>
+            <p>IMC com classificação da OMS e percentual de gordura pela fórmula de Deurenberg.</p>
+        </article>
+        <article class="card destaque">
+            <h3>Histórico e metas</h3>
+            <p>Acompanhe sua evolução ao longo do tempo e defina objetivos realistas.</p>
+        </article>
+        <article class="card destaque">
+            <h3>Evolução fotográfica</h3>
+            <p>Registre fotos corporais junto de cada medição e compare sua transformação.</p>
+        </article>
+    </div>
+</section>
+{% endblock %}
